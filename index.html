@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PT Buana Mekanikal Solusi — Mechanical Solutions that Move You</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script type="importmap">
+  { "imports": {
+    "three": "https://unpkg.com/three@0.143.0/build/three.module.js",
+    "three/examples/jsm/": "https://unpkg.com/three@0.143.0/examples/jsm/"
+  }}
+  </script>
+  <style>
+:root{
+  --bg:#04060f; --bg-2:#060a18; --ink:#f3f6ff; --muted:#9aa6c4; --muted-2:#6b7796;
+  --line:rgba(150,175,230,.12); --line-strong:rgba(150,175,230,.22);
+  --accent:#5df0a8; --accent-2:#2fd38a; --accent-ink:#032018;
+  --glass:rgba(12,18,38,.55); --glass-2:rgba(16,24,48,.65);
+  --radius:18px; --radius-lg:26px; --maxw:1180px;
+  --shadow:0 30px 80px -30px rgba(0,0,0,.75);
+  --font:'Inter',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+/* Lenis */
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto !important}
+.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
+.lenis.lenis-stopped{overflow:hidden}
+/* staggered scroll-reveal */
+[data-reveal]{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.22,.7,.2,1),transform .7s cubic-bezier(.22,.7,.2,1);transition-delay:var(--rd,0ms);will-change:opacity,transform}
+[data-reveal].in{opacity:1;transform:none}
+/* fixed WebGL planet behind everything, never grabs pointer/scroll */
+.planet-canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0;pointer-events:none}
+.page{position:relative;z-index:1}
+.section{position:relative;z-index:1;max-width:var(--maxw);margin:0 auto;padding:clamp(80px,12vw,160px) 24px}
+.eyebrow{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:18px}
+.section-head{max-width:680px;margin:0 auto clamp(48px,6vw,80px);text-align:center}
+.section-head h2,.showcase-copy h2,.cta-card h2{font-size:clamp(30px,4.4vw,50px);font-weight:800;line-height:1.05;letter-spacing:-.02em;text-shadow:0 2px 40px rgba(0,0,0,.6)}
+.section-head p{margin-top:18px;color:var(--muted);font-size:18px;line-height:1.65;text-shadow:0 1px 24px rgba(0,0,0,.55)}
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:9px;font-size:15px;font-weight:600;padding:13px 22px;border-radius:999px;border:1px solid transparent;cursor:pointer;transition:transform .18s ease,box-shadow .25s ease,background .2s ease,border-color .2s ease;white-space:nowrap}
+.btn svg{width:17px;height:17px}
+.btn-primary{color:var(--accent-ink);background:linear-gradient(180deg,var(--accent),var(--accent-2));box-shadow:0 10px 30px -8px rgba(93,240,168,.55),inset 0 1px 0 rgba(255,255,255,.4)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 38px -8px rgba(93,240,168,.7)}
+.btn-outline{color:var(--ink);background:rgba(255,255,255,.04);border-color:var(--line-strong);backdrop-filter:blur(10px)}
+.btn-outline:hover{background:rgba(255,255,255,.09);transform:translateY(-2px)}
+.btn-ghost{color:var(--ink);background:rgba(255,255,255,.05);border-color:var(--line-strong);padding:9px 18px}
+.btn-ghost:hover{background:rgba(255,255,255,.1)}
+
+/* Hero */
+.hero{min-height:100vh;display:flex;flex-direction:column;position:relative;z-index:1;background:radial-gradient(125% 62% at 50% -10%, rgba(4,6,15,.82) 0%, rgba(4,6,15,.28) 44%, transparent 68%)}
+.nav{position:relative;z-index:5;max-width:var(--maxw);width:100%;margin:0 auto;padding:22px 24px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{display:inline-flex;align-items:center;gap:9px;font-weight:800;font-size:19px;letter-spacing:.16em;color:var(--ink)}
+.brand-mark{color:var(--accent);font-size:14px;transform:translateY(-1px);display:inline-block}
+.nav-links{display:flex;gap:30px;font-size:14.5px;color:var(--muted)}
+.nav-links a{transition:color .2s ease}
+.nav-links a:hover{color:var(--ink)}
+.nav-toggle{display:none;width:42px;height:42px;padding:0;border-radius:12px;border:1px solid var(--line-strong);background:rgba(255,255,255,.05);color:var(--ink);align-items:center;justify-content:center;flex-direction:column;gap:5px;cursor:pointer}
+.nav-toggle span{display:block;width:18px;height:2px;border-radius:2px;background:currentColor;transition:transform .25s ease,opacity .2s ease}
+.nav-toggle[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.nav-toggle[aria-expanded="true"] span:nth-child(2){opacity:0}
+.nav-toggle[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.mobile-menu{display:none;position:absolute;top:calc(100% + 6px);left:16px;right:16px;flex-direction:column;gap:2px;padding:10px;border-radius:16px;background:var(--glass-2);border:1px solid var(--line-strong);box-shadow:var(--shadow);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);z-index:10}
+.mobile-menu.open{display:flex}
+.mobile-menu a{padding:12px 14px;border-radius:10px;font-size:15px;font-weight:500;color:var(--muted);transition:background .2s ease,color .2s ease}
+.mobile-menu a:hover{background:rgba(255,255,255,.06);color:var(--ink)}
+.hero-inner{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 24px 20px;transform:translateY(-10vh)}
+.hero-title{font-size:clamp(34px,5.2vw,62px);font-weight:800;line-height:1.04;letter-spacing:-.03em;max-width:15ch;text-shadow:0 2px 50px rgba(0,0,0,.55)}
+.hero-title em{font-style:normal;background:linear-gradient(180deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-sub{margin-top:24px;max-width:560px;font-size:clamp(16px,2vw,19px);line-height:1.6;color:var(--muted);text-shadow:0 1px 24px rgba(0,0,0,.55)}
+.hero-actions{margin-top:38px;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}
+.logos{position:relative;z-index:1;text-align:center;padding:0 24px clamp(36px,6vw,64px)}
+.logos-label{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted-2);margin-bottom:18px}
+.logos-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(24px,5vw,56px)}
+.logo{font-size:17px;font-weight:700;color:var(--muted-2);opacity:.8;transition:color .2s ease,opacity .2s ease;letter-spacing:.01em}
+.logo:hover{color:var(--ink);opacity:1}
+
+/* Features */
+.features{background:transparent}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{position:relative;padding:30px;border-radius:var(--radius);background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .25s ease,border-color .25s ease,background .25s ease;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 120% at 0% 0%, rgba(93,240,168,.08), transparent 45%);opacity:0;transition:opacity .25s ease;pointer-events:none}
+.card:hover{transform:translateY(-4px);border-color:var(--line-strong);background:var(--glass-2)}
+.card:hover::before{opacity:1}
+.card-icon{width:46px;height:46px;border-radius:12px;color:var(--accent);background:rgba(93,240,168,.1);border:1px solid rgba(93,240,168,.18);display:flex;align-items:center;justify-content:center;margin-bottom:20px}
+.card-icon svg{width:22px;height:22px}
+.card h3{font-size:19px;font-weight:700;margin-bottom:10px;letter-spacing:-.01em}
+.card p{font-size:15px;line-height:1.65;color:var(--muted)}
+
+/* Showcase */
+.showcase{background:transparent}
+.showcase-grid{display:grid;grid-template-columns:1fr 1.05fr;gap:clamp(36px,6vw,72px);align-items:center}
+.showcase-copy p{margin-top:18px;color:var(--muted);font-size:18px;line-height:1.7;max-width:520px;text-shadow:0 1px 24px rgba(0,0,0,.55)}
+.showcase-copy .btn{margin-top:28px}
+.dashboard{position:relative;padding:24px;border-radius:var(--radius-lg);background:var(--glass-2);border:1px solid var(--line-strong);box-shadow:var(--shadow);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);overflow:hidden}
+.dashboard::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(160deg, rgba(93,240,168,.35), transparent 40%);-webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.7}
+.dash-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:16px}
+.dash-title{font-size:14px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+.dash-live{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--accent)}
+.dash-live-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(93,240,168,.12);display:inline-block}
+.dash-bars{display:flex;align-items:flex-end;gap:10px;height:150px;padding:14px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;margin-bottom:22px}
+.dash-bar{flex:1;height:var(--h);background:linear-gradient(180deg,var(--accent),rgba(47,211,138,.25));border-radius:6px 6px 3px 3px;transform-origin:bottom;transform:scaleY(0);animation:grow .9s cubic-bezier(.22,.8,.2,1) forwards;animation-delay:var(--d,0ms);min-width:0}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.dash-rows{display:flex;flex-direction:column;gap:14px}
+.dash-row{display:grid;grid-template-columns:120px 1fr;align-items:center;gap:14px;font-size:13.5px;color:var(--muted)}
+.dash-track{height:8px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden}
+.dash-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--accent-2),var(--accent));animation:fill 1s cubic-bezier(.22,.8,.2,1) .3s forwards}
+@keyframes fill{from{width:0}to{width:var(--w)}}
+
+/* Stats */
+.stats{margin-top:clamp(56px,8vw,96px);display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.stat{text-align:center;padding:30px 18px;border-radius:var(--radius);background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.stat-value{font-size:clamp(30px,4vw,44px);font-weight:800;line-height:1;background:linear-gradient(180deg,#fff,var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat-label{margin-top:8px;font-size:14px;line-height:1.5;color:var(--muted)}
+
+/* CTA + Footer */
+.cta{background:transparent;padding-bottom:40px}
+.cta-card{text-align:center;max-width:760px;margin:0 auto;padding:clamp(48px,7vw,80px) clamp(28px,5vw,64px);border-radius:var(--radius-lg);background:radial-gradient(120% 140% at 50% 0%, rgba(93,240,168,.12), transparent 55%), var(--glass-2);border:1px solid var(--line-strong);box-shadow:var(--shadow);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.cta-card p{margin:18px auto 0;max-width:520px;color:var(--muted);font-size:18px;line-height:1.65}
+.cta-card .hero-actions{margin-top:32px}
+.footer{display:flex;justify-content:space-between;gap:48px;flex-wrap:wrap;margin-top:clamp(64px,9vw,110px);padding-top:48px;border-top:1px solid var(--line)}
+.footer-brand{max-width:260px}
+.footer-brand p{margin-top:16px;font-size:14px;line-height:1.7;color:var(--muted)}
+.footer-cols{display:flex;gap:clamp(32px,6vw,80px);flex-wrap:wrap}
+.footer-col{min-width:120px}
+.footer-col h4{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-2);margin-bottom:16px;font-weight:600}
+.footer-col a{display:block;font-size:14px;color:var(--muted);margin-bottom:12px;transition:color .2s ease}
+.footer-col a:hover{color:var(--ink)}
+.copyright{text-align:center;margin-top:56px;font-size:13px;color:var(--muted-2)}
+
+/* Responsive */
+@media (max-width:980px){
+  .feature-grid{grid-template-columns:repeat(2,1fr)}
+  .showcase-grid{grid-template-columns:1fr;text-align:center}
+  .showcase-copy p{margin-left:auto;margin-right:auto}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:720px){
+  .nav-links{display:none}
+  .nav-cta{display:none}
+  .nav-toggle{display:flex}
+  .nav{padding:18px 20px}
+  .section{padding:clamp(64px,16vw,110px) 20px}
+}
+@media (max-width:560px){
+  .feature-grid{grid-template-columns:1fr}
+  .dash-row{grid-template-columns:90px 1fr}
+  .hero-actions .btn{flex:1;justify-content:center}
+  .cta-card{padding:40px 22px}
+  .footer{flex-direction:column}
+}
+@media (max-width:380px){
+  .stats{grid-template-columns:1fr}
+  .logo{font-size:15px}
+}
+@media (prefers-reduced-motion: reduce){
+  [data-reveal]{opacity:1 !important;transform:none !important;transition:none !important}
+  .dash-bar,.dash-fill{animation:none !important;transform:none !important;width:var(--w,auto) !important}
+  .dash-bar{transform:scaleY(1) !important}
+  html{scroll-behavior:auto}
+}
+
+/* Profile figure */
+.profile-figure{padding:0;overflow:hidden;aspect-ratio:4/3}
+.profile-figure img{display:block;width:100%;height:100%;min-height:280px;object-fit:cover}
+.showcase-copy .vision{margin-top:22px;padding:16px 18px;border-left:3px solid var(--accent);background:rgba(93,240,168,.06);border-radius:0 12px 12px 0;font-size:15px;color:var(--muted);line-height:1.6;text-shadow:none}
+.showcase-copy .vision strong{color:var(--ink)}
+
+/* Contact details */
+.contact-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:34px;text-align:left}
+.contact-item{padding:16px 18px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.contact-label{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:6px;font-weight:600}
+.contact-value{font-size:14.5px;line-height:1.5;color:var(--muted);word-break:break-word}
+a.contact-value:hover{color:var(--ink)}
+@media (max-width:560px){
+  .contact-grid{grid-template-columns:1fr}
+}
+  </style>
+</head>
+<body>
+  <canvas class="planet-canvas" id="planet-canvas"></canvas>
+  <div class="page" id="top">
+    <!-- SECTION 1 · HERO -->
+    <header class="hero">
+      <nav class="nav">
+        <a class="brand" href="#top" aria-label="PT Buana Mekanikal Solusi">
+          <span class="brand-mark" aria-hidden="true">◆</span>
+          <span>BMS</span>
+        </a>
+        <div class="nav-links">
+          <a href="#profile">Profil</a>
+          <a href="#layanan">Layanan</a>
+          <a href="#contact">Kontak</a>
+        </div>
+        <a class="btn btn-ghost nav-cta" href="#contact">Hubungi Kami</a>
+        <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="mobile-menu">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="mobile-menu" id="mobile-menu">
+          <a href="#profile">Profil</a>
+          <a href="#layanan">Layanan</a>
+          <a href="#contact">Kontak</a>
+          <a href="mailto:bms@gmail.com">Email Kami</a>
+        </div>
+      </nav>
+
+      <div class="hero-inner">
+        <span class="eyebrow" data-reveal style="--rd:0ms">PT Buana Mekanikal Solusi</span>
+        <h1 class="hero-title" data-reveal style="--rd:60ms">Mechanical Solutions<br>that <em>Move You</em></h1>
+        <p class="hero-sub" data-reveal style="--rd:180ms">Mitra strategis solusi mekanikal engineering — instalasi, pemeliharaan, dan rekayasa sistem mekanikal untuk berbagai sektor industri di Indonesia.</p>
+        <div class="hero-actions" data-reveal style="--rd:300ms">
+          <a class="btn btn-primary" href="#contact">
+            <span>Hubungi Kami</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+          <a class="btn btn-outline" href="#layanan">Lihat Layanan</a>
+        </div>
+      </div>
+
+      <div class="logos" data-reveal style="--rd:420ms">
+        <p class="logos-label">Keunggulan kami</p>
+        <div class="logos-row">
+          <span class="logo">Tim Berpengalaman</span>
+          <span class="logo">Mutu Tinggi</span>
+          <span class="logo">Tepat Waktu</span>
+          <span class="logo">Inovatif</span>
+          <span class="logo">Handal</span>
+          <span class="logo">Berbasis Kebutuhan</span>
+        </div>
+      </div>
+    </header>
+    <!-- SECTION 2 · LAYANAN -->
+    <section class="section features" id="layanan">
+      <div class="section-head">
+        <span class="eyebrow" data-reveal style="--rd:0ms">Layanan kami</span>
+        <h2 data-reveal style="--rd:80ms">Solusi mekanikal menyeluruh untuk industri Anda</h2>
+        <p data-reveal style="--rd:160ms">Dari instalasi hingga perawatan dan rekayasa, BMS menghadirkan solusi teknis yang andal, efisien, dan tepat waktu.</p>
+      </div>
+
+      <div class="feature-grid">
+        <article class="card" data-reveal style="--rd:0ms">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+            </svg>
+          </div>
+          <h3>Instalasi Sistem Mekanikal</h3>
+          <p>Instalasi HVAC, pompa, pipa industri, dan sistem mekanikal secara menyeluruh dan profesional untuk kebutuhan industri maupun komersial.</p>
+        </article>
+
+        <article class="card" data-reveal style="--rd:90ms">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </div>
+          <h3>Perawatan &amp; Perbaikan Mesin Industri</h3>
+          <p>Menjaga performa optimal mesin produksi dan peralatan mekanikal Anda agar tetap berjalan maksimal dan terhindar dari downtime.</p>
+        </article>
+
+        <article class="card" data-reveal style="--rd:180ms">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m16 2 6 6L8 22 2 16 16 2Z"/><path d="m7.5 10.5 2 2"/><path d="m10.5 7.5 2 2"/><path d="m13.5 4.5 2 2"/>
+            </svg>
+          </div>
+          <h3>Desain &amp; Rekayasa Mekanikal</h3>
+          <p>Perencanaan teknis hingga pembuatan gambar kerja, simulasi, dan kalkulasi untuk sistem mekanikal yang efisien dan tepat guna.</p>
+        </article>
+
+        <article class="card" data-reveal style="--rd:270ms">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </div>
+          <h3>Tim Teknisi Berpengalaman</h3>
+          <p>Didukung oleh tim teknisi dan engineer berpengalaman yang siap menangani setiap tantangan proyek Anda.</p>
+        </article>
+
+        <article class="card" data-reveal style="--rd:360ms">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>
+            </svg>
+          </div>
+          <h3>Standar Mutu Tinggi</h3>
+          <p>Setiap pekerjaan dikerjakan dengan standar mutu tinggi dan komitmen penuh pada ketepatan waktu.</p>
+        </article>
+
+        <article class="card" data-reveal style="--rd:450ms">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
+            </svg>
+          </div>
+          <h3>Pendekatan Berbasis Kebutuhan</h3>
+          <p>Solusi dirancang sesuai kebutuhan klien, dengan pendekatan teknis yang tepat sasaran dan berkelanjutan.</p>
+        </article>
+      </div>
+    </section>
+    <!-- SECTION 3 · PROFIL + NILAI -->
+    <section class="section showcase" id="profile">
+      <div class="showcase-grid">
+        <div class="showcase-copy">
+          <span class="eyebrow" data-reveal style="--rd:0ms">Tentang kami</span>
+          <h2 data-reveal style="--rd:90ms">Mitra strategis solusi mekanikal engineering</h2>
+          <p data-reveal style="--rd:180ms">PT Buana Mekanikal Solusi (BMS) bergerak di bidang mekanikal engineering dengan fokus pada penyediaan solusi teknis, instalasi, pemeliharaan, dan perbaikan sistem mekanikal di berbagai sektor industri.</p>
+          <p data-reveal style="--rd:220ms">Berdiri dengan komitmen kuat terhadap kualitas, efisiensi, dan inovasi, BMS hadir sebagai mitra strategis bagi berbagai proyek pembangunan dan pengembangan industri di Indonesia.</p>
+          <p class="vision" data-reveal style="--rd:250ms"><strong>Visi:</strong> Menjadi perusahaan solusi mekanikal terdepan di Indonesia yang handal, inovatif, dan berorientasi pada kepuasan pelanggan.</p>
+          <a class="btn btn-primary" href="#contact" data-reveal style="--rd:270ms">
+            <span>Diskusikan Proyek Anda</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+        </div>
+
+        <div class="dashboard profile-figure" data-reveal style="--rd:160ms">
+          <img src="./public/hero3.jpg" alt="PT Buana Mekanikal Solusi" loading="lazy">
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat" data-reveal style="--rd:0ms">
+          <div class="stat-value">Kualitas</div>
+          <div class="stat-label">Standar mutu tinggi di setiap pengerjaan</div>
+        </div>
+        <div class="stat" data-reveal style="--rd:80ms">
+          <div class="stat-value">Efisiensi</div>
+          <div class="stat-label">Solusi teknis yang tepat guna dan hemat biaya</div>
+        </div>
+        <div class="stat" data-reveal style="--rd:160ms">
+          <div class="stat-value">Inovasi</div>
+          <div class="stat-label">Pendekatan teknis yang terus berkembang</div>
+        </div>
+        <div class="stat" data-reveal style="--rd:240ms">
+          <div class="stat-value">Kepuasan</div>
+          <div class="stat-label">Berorientasi pada kepuasan pelanggan</div>
+        </div>
+      </div>
+    </section>
+    <!-- SECTION 4 · KONTAK + FOOTER -->
+    <section class="section cta" id="contact">
+      <div class="cta-card">
+        <span class="eyebrow" data-reveal style="--rd:60ms">Hubungi kami</span>
+        <h2 data-reveal style="--rd:140ms">Siap memulai proyek mekanikal Anda?</h2>
+        <p data-reveal style="--rd:220ms">Konsultasikan kebutuhan instalasi, perawatan, atau rekayasa sistem mekanikal Anda. Tim kami siap membantu.</p>
+        <div class="hero-actions" data-reveal style="--rd:300ms">
+          <a class="btn btn-primary" href="mailto:bms@gmail.com">
+            <span>Email Kami</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+          <a class="btn btn-outline" href="tel:+6221123456789">Telepon Kami</a>
+        </div>
+        <div class="contact-grid" data-reveal style="--rd:380ms">
+          <div class="contact-item">
+            <span class="contact-label">Alamat</span>
+            <span class="contact-value">Jl. Buaran Raya, Buaran, Kec. Serpong, Tangerang Selatan</span>
+          </div>
+          <div class="contact-item">
+            <span class="contact-label">Telepon</span>
+            <a class="contact-value" href="tel:+6221123456789">(021) 123-456-789</a>
+          </div>
+          <div class="contact-item">
+            <span class="contact-label">Email</span>
+            <a class="contact-value" href="mailto:bms@gmail.com">bms@gmail.com</a>
+          </div>
+          <div class="contact-item">
+            <span class="contact-label">Jam Operasional</span>
+            <span class="contact-value">Senin–Sabtu: 09.30 – 17.00 WIB</span>
+          </div>
+        </div>
+      </div>
+
+      <footer class="footer">
+        <div class="footer-brand">
+          <div class="brand">
+            <span class="brand-mark" aria-hidden="true">◆</span>
+            <span>BMS</span>
+          </div>
+          <p>PT Buana Mekanikal Solusi — “Mechanical Solutions that Move You”.</p>
+        </div>
+        <div class="footer-cols">
+          <div class="footer-col">
+            <h4>Perusahaan</h4>
+            <a href="#profile">Profil</a>
+            <a href="#layanan">Layanan</a>
+            <a href="#contact">Kontak</a>
+          </div>
+          <div class="footer-col">
+            <h4>Layanan</h4>
+            <a href="#layanan">Instalasi Mekanikal</a>
+            <a href="#layanan">Perawatan &amp; Perbaikan</a>
+            <a href="#layanan">Desain &amp; Rekayasa</a>
+          </div>
+          <div class="footer-col">
+            <h4>Kontak</h4>
+            <a href="mailto:bms@gmail.com">bms@gmail.com</a>
+            <a href="tel:+6221123456789">(021) 123-456-789</a>
+            <a href="#contact">Tangerang Selatan</a>
+          </div>
+        </div>
+      </footer>
+      <p class="copyright">© <span id="year"></span> PT Buana Mekanikal Solusi</p>
+    </section>
+  </div>
+  <script>
+    (function () {
+      var toggle = document.getElementById('nav-toggle');
+      var menu = document.getElementById('mobile-menu');
+      if (!toggle || !menu) return;
+      function closeMenu() {
+        menu.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+      }
+      toggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var open = menu.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      menu.querySelectorAll('a').forEach(function (a) {
+        a.addEventListener('click', closeMenu);
+      });
+      document.addEventListener('click', function (e) {
+        if (menu.classList.contains('open') && !menu.contains(e.target) && !toggle.contains(e.target)) closeMenu();
+      });
+      window.addEventListener('resize', function () {
+        if (window.innerWidth > 720) closeMenu();
+      });
+    })();
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+    import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+    import { GammaCorrectionShader } from 'three/examples/jsm/shaders/GammaCorrectionShader.js';
+    import { CopyShader } from 'three/examples/jsm/shaders/CopyShader.js';
+    import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+    import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+    import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+    import Lenis from 'https://unpkg.com/lenis@1.3.23/dist/lenis.mjs';
+
+    // --- Basics ---
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // --- Reveal ---
+    const revealEls = Array.from(document.querySelectorAll('[data-reveal]'));
+    if (reduceMotion) {
+      revealEls.forEach(el => el.classList.add('in'));
+    } else {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.18, rootMargin: '0px 0px -8% 0px' });
+      revealEls.forEach(el => io.observe(el));
+    }
+
+    // --- Lenis ---
+    let lenis = null;
+    if (!reduceMotion) {
+      lenis = new Lenis({ duration: 1.15, smoothWheel: true, touchMultiplier: 1.5 });
+      function rafLenis(t) {
+        lenis.raf(t);
+        requestAnimationFrame(rafLenis);
+      }
+      requestAnimationFrame(rafLenis);
+    }
+
+    // --- Anchor navigation ---
+    document.querySelectorAll('a[href^="#"]').forEach((a) => {
+      a.addEventListener('click', (e) => {
+        const href = a.getAttribute('href');
+        if (!href || href === '#') return;
+        const target = document.querySelector(href);
+        if (!target) return;
+        e.preventDefault();
+        if (lenis) {
+          lenis.scrollTo(target, { offset: 0 });
+        } else {
+          target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        }
+        history.pushState(null, '', href);
+      });
+    });
+
+    // --- Planet Scene ---
+    const canvas = document.getElementById('planet-canvas');
+    const CONFIG = {
+      rimColor:'#c1faff', rimPower:2.4, nightLights:10, terrainDepth:0.33, terrainShade:1.3,
+      oceanGlint:0.45, oceanDeep:0.12, oceanFlow:3, oceanFlowSpeed:0.8, oceanFlowScale:2.1,
+      glowColor:'#3a6cff', glowIntensity:3.35, planetRadius:1.95, spin:0.03, initRotation:2.07,
+      tilt:0.37, autoRotate:0,
+      cloud1Height:1.005, cloud1Opacity:0.6, cloud1Spin:0.06,
+      cloud2Height:1.03, cloud2Opacity:0.5, cloud2Spin:0.14,
+      cloud3Height:1.075, cloud3Opacity:0.5, cloud3Spin:0.1,
+      bgColor:'#040a1e', flameColor:'#3a6cff', flameColor2:'#c1faff', flameAmt:0.15,
+      atmoColor:'#9fc4ff', atmoCount:320, atmoSize:22, atmoSpeed:0.8,
+      starColor:'#cfe0ff', starCount:1400, starSize:1.6, starFlicker:1,
+      markerColor:'#ffd27a', markerCount:60, markerSize:16, markerSpeed:0.5,
+    };
+    const LAYERS = { NONE:0, TORUS_SCENE:1, BLOOM_SCENE:2, ENTIRE_SCENE:3 };
+    const ASSET_BASE_URL = 'https://api.getlayers.ai/storage/v1/object/public/public/assets/ascend-d9857ad1f2';
+    const PLANET_GLB = ASSET_BASE_URL + '/planet.glb';
+    const PLANET_LIGHTS_GLB = ASSET_BASE_URL + '/planet-lights.glb';
+    const PLANET_CLOUDS_PNG = ASSET_BASE_URL + '/planet-clouds.png';
+
+    function Lerp(a,b,t){ return a + (b-a)*t; }
+    function clamp(v,lo,hi){ return Math.max(lo, Math.min(hi, v)); }
+    function hexToVec3(hex){
+      const c = new THREE.Color(hex);
+      return new THREE.Vector3(c.r, c.g, c.b);
+    }
+    function sample(stops,p){
+      if (p <= stops[0].p) return stops[0].v;
+      if (p >= stops[stops.length-1].p) return stops[stops.length-1].v;
+      for (let i = 0; i < stops.length - 1; i++){
+        const a = stops[i], b = stops[i+1];
+        if (p >= a.p && p <= b.p){
+          const t = (p - a.p) / (b.p - a.p);
+          const s = t * t * (3 - 2 * t);
+          return a.v + (b.v - a.v) * s;
+        }
+      }
+      return stops[stops.length-1].v;
+    }
+
+    const SNOISE = `
+vec4 permute(vec4 x){return mod(((x*34.0)+1.0)*x, 289.0);}
+vec4 taylorInvSqrt(vec4 r){return 1.79284291400159 - 0.85373472095314 * r;}
+float snoise(vec3 v){
+  const vec2 C = vec2(1.0/6.0, 1.0/3.0); const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
+  vec3 i = floor(v + dot(v, C.yyy)); vec3 x0 = v - i + dot(i, C.xxx);
+  vec3 g = step(x0.yzx, x0.xyz); vec3 l = 1.0 - g;
+  vec3 i1 = min(g.xyz, l.zxy); vec3 i2 = max(g.xyz, l.zxy);
+  vec3 x1 = x0 - i1 + 1.0 * C.xxx; vec3 x2 = x0 - i2 + 2.0 * C.xxx; vec3 x3 = x0 - 1.0 + 3.0 * C.xxx;
+  i = mod(i, 289.0);
+  vec4 p = permute(permute(permute(i.z + vec4(0.0, i1.z, i2.z, 1.0)) + i.y + vec4(0.0, i1.y, i2.y, 1.0)) + i.x + vec4(0.0, i1.x, i2.x, 1.0));
+  float n_ = 1.0/7.0; vec3 ns = n_ * D.wyz - D.xzx;
+  vec4 j = p - 49.0 * floor(p * ns.z *ns.z);
+  vec4 x_ = floor(j * ns.z); vec4 y_ = floor(j - 7.0 * x_);
+  vec4 x = x_ *ns.x + ns.yyyy; vec4 y = y_ *ns.x + ns.yyyy; vec4 h = 1.0 - abs(x) - abs(y);
+  vec4 b0 = vec4(x.xy, y.xy); vec4 b1 = vec4(x.zw, y.zw);
+  vec4 s0 = floor(b0)*2.0 + 1.0; vec4 s1 = floor(b1)*2.0 + 1.0; vec4 sh = -step(h, vec4(0.0));
+  vec4 a0 = b0.xzyw + s0.xzyw*sh.xxyy; vec4 a1 = b1.xzyw + s1.xzyw*sh.zzww;
+  vec3 p0 = vec3(a0.xy,h.x); vec3 p1 = vec3(a0.zw,h.y); vec3 p2 = vec3(a1.xy,h.z); vec3 p3 = vec3(a1.zw,h.w);
+  vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2, p2), dot(p3,p3)));
+  p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
+  vec4 m = max(0.5 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0); m = m * m;
+  return 42.0 * dot(m*m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3)));
+}
+`;
+    // --- Renderer / Scene / Camera ---
+    const renderer = new THREE.WebGL1Renderer({ canvas, antialias: true });
+    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.VSMShadowMap;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x000000);
+
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 200);
+    camera.position.set(0, 0, 8);
+    camera.layers.enable(LAYERS.TORUS_SCENE);
+    camera.layers.enable(LAYERS.BLOOM_SCENE);
+    camera.layers.enable(LAYERS.ENTIRE_SCENE);
+    scene.add(camera);
+
+    const ambient = new THREE.AmbientLight(0xffffff, 1.8);
+    ambient.layers.set(LAYERS.ENTIRE_SCENE);
+    scene.add(ambient);
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+    dirLight.position.set(0, 10, 2);
+    dirLight.layers.set(LAYERS.ENTIRE_SCENE);
+    scene.add(dirLight);
+
+    // --- Composers ---
+    const renderScene = new RenderPass(scene, camera);
+
+    const torusComposer = new EffectComposer(renderer);
+    torusComposer.renderToScreen = false;
+    torusComposer.addPass(renderScene);
+    const torusGamma = new ShaderPass(GammaCorrectionShader);
+    torusComposer.addPass(torusGamma);
+    const torusBloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.22, 0.2, 0);
+    torusComposer.addPass(torusBloom);
+    const torusCopy = new ShaderPass(CopyShader);
+    torusComposer.addPass(torusCopy);
+
+    const bloomComposer = new EffectComposer(renderer);
+    bloomComposer.renderToScreen = false;
+    bloomComposer.addPass(renderScene);
+    const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.5, 0.6, 0);
+    bloomComposer.addPass(bloomPass);
+    const bloomGamma = new ShaderPass(GammaCorrectionShader);
+    bloomComposer.addPass(bloomGamma);
+
+    const FinalPass = {
+      uniforms: {
+        iTime:{value:0}, tDiffuse:{value:null}, torusTexture:{value:null}, bloomTexture:{value:null}, haloTexture:{value:null},
+        uBg:{value:hexToVec3(CONFIG.bgColor)}, uFlameA:{value:hexToVec3(CONFIG.flameColor)},
+        uFlameB:{value:hexToVec3(CONFIG.flameColor2)}, uFlameAmt:{value:CONFIG.flameAmt},
+      },
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position, 1.0); }`,
+      fragmentShader: `
+        uniform float iTime; uniform sampler2D tDiffuse; uniform sampler2D bloomTexture; uniform sampler2D torusTexture; uniform sampler2D haloTexture;
+        uniform vec3 uBg; uniform vec3 uFlameA; uniform vec3 uFlameB; uniform float uFlameAmt;
+        varying vec2 vUv;
+        vec3 warp3d(vec3 pos, float t){ float curv=.8,a=1.9,b=0.7; pos*=2.;
+          pos.x+=curv*sin(t+a*pos.y)+t*b; pos.y+=curv*cos(t+a*pos.x);
+          pos.y+=curv*sin(t+a*pos.z)+t*b; pos.z+=curv*cos(t+a*pos.y);
+          pos.z+=curv*sin(t+a*pos.x)+t*b; pos.x+=curv*cos(t+a*pos.z);
+          return 0.5+0.5*cos(pos.xyz+vec3(1,2,4)); }
+        void main(){
+          vec2 uv = 2.*vUv - 1.;
+          vec3 w = pow(warp3d(vec3(uv.x, sin(uv.y), uv.y), iTime*1.5), vec3(1.5));
+          vec3 flame = 1.5*uFlameA*w.x; flame*=w.y; flame += uFlameB*w.z;
+          flame *= smoothstep(0.25, 1., abs(uv.y));
+          float md = smoothstep(-0.7, 1., -uv.y*uv.x); flame *= md*md;
+          vec3 bg = uBg * (1.0 - 0.4 * length(uv));
+          vec3 halo = texture2D(haloTexture, vUv).xyz;
+          gl_FragColor = vec4(bg + flame*uFlameAmt + texture2D(bloomTexture, vUv).xyz + texture2D(torusTexture, vUv).xyz + texture2D(tDiffuse, vUv).xyz + halo, 1.);
+        }`,
+    };
+
+    const finalComposer = new EffectComposer(renderer);
+    finalComposer.addPass(renderScene);
+    const finalPass = new ShaderPass(FinalPass);
+    finalPass.uniforms.bloomTexture.value = bloomComposer.renderTarget1.texture;
+    finalPass.uniforms.torusTexture.value = torusComposer.renderTarget1.texture;
+    // Provide a safe dummy for unused haloTexture sampler
+    const dummyHalo = new THREE.DataTexture(new Uint8Array([0,0,0,0]), 1, 1, THREE.RGBAFormat);
+    dummyHalo.needsUpdate = true;
+    finalPass.uniforms.haloTexture.value = dummyHalo;
+    finalComposer.addPass(finalPass);
+
+    // --- Controls (disabled) ---
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.enablePan = false;
+    controls.enabled = false;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = CONFIG.autoRotate;
+    controls.minDistance = 3.5;
+    controls.maxDistance = 16;
+    controls.target.set(0, 0, 0);
+    controls.update();
+
+    // --- Groups ---
+    const worldGroup = new THREE.Group();
+    scene.add(worldGroup);
+
+    const planetGroup = new THREE.Group();
+    planetGroup.rotation.z = CONFIG.tilt;
+    worldGroup.add(planetGroup);
+
+    const cloudGroup = new THREE.Group();
+    cloudGroup.rotation.z = CONFIG.tilt;
+    cloudGroup.visible = false;
+    worldGroup.add(cloudGroup);
+
+    // --- Scroll keyframes ---
+    const STOPS_X = [{p:0,v:0},{p:0.32,v:-3.1},{p:0.64,v:3.2},{p:1,v:0}];
+    const STOPS_Y = [{p:0,v:-4.5},{p:0.32,v:0.55},{p:0.64,v:0.45},{p:1,v:0.15}];
+    const STOPS_S = [{p:0,v:2.15},{p:0.32,v:1.0},{p:0.64,v:0.92},{p:1,v:1.12}];
+    let curP = 0, curX = STOPS_X[0].v, curY = STOPS_Y[0].v, curS = STOPS_S[0].v;
+    worldGroup.position.set(STOPS_X[0].v, STOPS_Y[0].v, 0);
+    worldGroup.scale.setScalar(STOPS_S[0].v);
+
+    // --- Entrance ---
+    const ENTRY_DUR = 1.9;
+    const ENTRY_START_Y = -6.5;
+    let entryElapsed = 0;
+    let planetLoaded = false;
+    let entryDone = reduceMotion; // skip entrance when reduced motion
+
+    // --- Shared time uniforms/state ---
+    const planetTime = { value: 0 };
+    const cloudTime = { value: 0 };
+    let starTime = 0;
+    let markerTime = 0;
+    let spinPhase = 0;
+    // --- Atmosphere halo glow ---
+    const glowGeo = new THREE.PlaneGeometry(2, 2);
+    const glowMat = new THREE.ShaderMaterial({
+      transparent: true,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: {
+        uGlow: { value: hexToVec3(CONFIG.glowColor) },
+        uIntensity: { value: CONFIG.glowIntensity }
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        void main(){
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uGlow; uniform float uIntensity; varying vec2 vUv;
+        void main(){
+          float d = length(vUv - 0.5) * 2.0;
+          float a = pow(clamp(1.0 - d, 0.0, 1.0), 2.2);
+          gl_FragColor = vec4(uGlow * a * uIntensity, a);
+        }
+      `
+    });
+    const glowMesh = new THREE.Mesh(glowGeo, glowMat);
+    glowMesh.scale.setScalar(CONFIG.planetRadius * 2.3);
+    glowMesh.layers.set(LAYERS.ENTIRE_SCENE);
+    worldGroup.add(glowMesh);
+
+    // --- Ambient atmosphere motes (Points) ---
+    const atmoCount = CONFIG.atmoCount;
+    const atmoPos = new Float32Array(atmoCount * 3);
+    const atmoSize = new Float32Array(atmoCount);
+    const atmoSeed = new Float32Array(atmoCount);
+    for (let i = 0; i < atmoCount; i++) {
+      atmoPos[i*3] = (Math.random() * 2 - 1);
+      atmoPos[i*3+1] = (Math.random() * 2 - 1);
+      atmoPos[i*3+2] = (Math.random() * 2 - 1);
+      atmoSize[i] = CONFIG.atmoSize * (0.4 + Math.random());
+      atmoSeed[i] = Math.random() * 1000;
+    }
+    const atmoGeo = new THREE.BufferGeometry();
+    atmoGeo.setAttribute('position', new THREE.BufferAttribute(atmoPos, 3));
+    atmoGeo.setAttribute('size', new THREE.BufferAttribute(atmoSize, 1));
+    atmoGeo.setAttribute('seed', new THREE.BufferAttribute(atmoSeed, 1));
+    const atmoMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      depthTest: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: {
+        uTime: { value: 0 },
+        uRes: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
+        uColor: { value: hexToVec3(CONFIG.atmoColor) }
+      },
+      vertexShader: `
+        attribute float size; attribute float seed; uniform float uTime; uniform vec2 uRes;
+        varying float vA;
+        vec3 warp(vec3 p, float t){ float c=0.9,a=1.9,b=0.02,s=0.05; p*=2.;
+          p.x+=c*sin(s*t+a*p.y)+t*b; p.y+=c*cos(s*t+a*p.x); p.y+=c*sin(s*t+a*p.z)+t*b;
+          p.z+=c*cos(s*t+a*p.y); p.z+=c*sin(s*t+a*p.x)+t*b; p.x+=c*cos(s*t+a*p.z);
+          return cos(p+vec3(1,2,4)); }
+        void main(){
+          vec3 v = position*4.0 + warp(position, uTime)*1.2;
+          vec4 mv = modelViewMatrix * vec4(v, 1.0);
+          float r = length(v); float farF = 1.0 - smoothstep(5.0, 6.5, r); float nearF = smoothstep(0.0, 0.5, -mv.z);
+          vA = farF * nearF;
+          gl_PointSize = size * uRes.y / 900.0 / -mv.z; gl_PointSize = max(gl_PointSize, 1.0);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uColor; varying float vA;
+        void main(){ vec2 p = gl_PointCoord - 0.5; float l = length(p); if (l > 0.5) discard;
+          float tex = smoothstep(0.5, 0.0, l); gl_FragColor = vec4(uColor * tex, tex * vA * 0.55); }
+      `
+    });
+    const atmoPoints = new THREE.Points(atmoGeo, atmoMat);
+    atmoPoints.frustumCulled = false;
+    atmoPoints.layers.set(LAYERS.ENTIRE_SCENE);
+    atmoPoints.onBeforeRender = () => {
+      const perfNow = performance.now() * 0.001;
+      atmoMat.uniforms.uTime.value = perfNow * CONFIG.atmoSpeed * 8.0;
+      atmoPoints.position.copy(camera.position);
+      finalPass.uniforms.iTime.value = perfNow;
+    };
+    scene.add(atmoPoints);
+    // --- Starfield ---
+    const starCount = CONFIG.starCount;
+    const starPos = new Float32Array(starCount * 3);
+    const starSeed = new Float32Array(starCount);
+    const starBright = new Float32Array(starCount);
+    for (let i = 0; i < starCount; i++) {
+      // uniform on sphere
+      const u = Math.random();
+      const v = Math.random();
+      const theta = 2 * Math.PI * u;
+      const phi = Math.acos(2 * v - 1);
+      const r = 90;
+      starPos[i*3] = r * Math.sin(phi) * Math.cos(theta);
+      starPos[i*3+1] = r * Math.sin(phi) * Math.sin(theta);
+      starPos[i*3+2] = r * Math.cos(phi);
+      starSeed[i] = Math.random() * Math.PI * 2;
+      starBright[i] = 0.35 + Math.random() * 0.65;
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    starGeo.setAttribute('seed', new THREE.BufferAttribute(starSeed, 1));
+    starGeo.setAttribute('bright', new THREE.BufferAttribute(starBright, 1));
+    const starMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      depthTest: true,
+      blending: THREE.AdditiveBlending,
+      uniforms: {
+        uTime: { value: 0 },
+        uSize: { value: CONFIG.starSize },
+        uFlicker: { value: CONFIG.starFlicker },
+        uColor: { value: hexToVec3(CONFIG.starColor) },
+        uRes: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) }
+      },
+      vertexShader: `
+        attribute float seed; attribute float bright;
+        uniform float uTime; uniform float uSize; uniform float uFlicker; uniform vec2 uRes;
+        varying float vTw;
+        void main(){
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          float tw = 0.6 + 0.4 * sin(uTime * uFlicker + seed);
+          vTw = bright * tw;
+          gl_PointSize = max(uSize * uRes.y / 900.0 * (90.0 / max(-mv.z, 1.0)), 1.0);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uColor; varying float vTw;
+        void main(){
+          vec2 p = gl_PointCoord - 0.5; float l = length(p); if (l > 0.5) discard;
+          float core = smoothstep(0.5, 0.0, l);
+          gl_FragColor = vec4(uColor, core * vTw);
+        }
+      `
+    });
+    const starPoints = new THREE.Points(starGeo, starMat);
+    starPoints.frustumCulled = false;
+    starPoints.layers.set(LAYERS.ENTIRE_SCENE);
+    scene.add(starPoints);
+    // --- Loaders ---
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.5/');
+    const gltfLoader = new GLTFLoader();
+    gltfLoader.setDRACOLoader(dracoLoader);
+    const textureLoader = new THREE.TextureLoader();
+
+    let planetMesh = null;
+    let cloudMeshes = [];
+    let markerMat = null;
+
+    function createCloudLayer(tex, hKey, oKey, sKey, ry, phase) {
+      const geo = new THREE.SphereGeometry(CONFIG.planetRadius * CONFIG[hKey], 64, 64);
+      const mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        transparent: true,
+        depthWrite: false
+      });
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.uTime = cloudTime;
+        shader.uniforms.noiseScale = { value: 20 };
+        shader.uniforms.uSpeedX = { value: 1 };
+        shader.uniforms.uSpeedY = { value: 2 };
+        shader.uniforms.uSpeedZ = { value: 2 };
+        shader.uniforms.uOpacity = { value: CONFIG[oKey] };
+        shader.uniforms.uPhase = { value: phase };
+        shader.vertexShader = shader.vertexShader.replace(
+          'void main() {',
+          `varying vec2 vCloudUv;\nvoid main() {\n  vCloudUv = uv;`
+        );
+        shader.fragmentShader = shader.fragmentShader.replace(
+          'void main() {',
+          `
+          uniform float uTime; uniform float noiseScale; uniform float uSpeedX; uniform float uSpeedY; uniform float uSpeedZ; uniform float uOpacity; uniform float uPhase;
+          varying vec2 vCloudUv;
+          ${SNOISE}
+          void main() {`
+        );
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <dithering_fragment>',
+          `#include <dithering_fragment>
+          gl_FragColor.rgb = vec3(1.0);
+          float cloudNoise = snoise(vec3(vCloudUv.x * noiseScale + uTime * uSpeedX + uPhase, vCloudUv.y * noiseScale - uTime * uSpeedY + uPhase, uTime * uSpeedZ + uPhase));
+          float cloudNdv = max(dot(normalize(vNormal), normalize(vViewPosition)), 0.0);
+          float cloudEdge = pow(1.0 - cloudNdv, 3.0);
+          float cloudMod = mix(cloudNoise, 1.0, cloudEdge);
+          float cloudNdl = dot(normalize(vNormal), normalize(vec3(-0.9, 0.18, 0.4)));
+          float cloudDay = 1.0 - smoothstep(0.30, -0.30, cloudNdl) * 0.9;
+          gl_FragColor.a *= cloudMod * uOpacity * cloudDay;`
+        );
+        mat.userData.shader = shader;
+      };
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.rotation.y = ry;
+      mesh.renderOrder = 2;
+      mesh.layers.set(LAYERS.ENTIRE_SCENE);
+      cloudGroup.add(mesh);
+      cloudMeshes.push({ mesh, sKey, oKey });
+      return mesh;
+    }
+
+    function buildMarkers(mesh) {
+      try {
+        const baseMap = mesh.material.map;
+        if (!baseMap || !baseMap.image) return;
+        const img = baseMap.image;
+        const c = document.createElement('canvas');
+        c.width = img.width; c.height = img.height;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        const data = ctx.getImageData(0, 0, c.width, c.height).data;
+
+        function isLand(u, v) {
+          const x = Math.floor(u * (c.width - 1));
+          const y = Math.floor((1 - v) * (c.height - 1));
+          const idx = (y * c.width + x) * 4;
+          const r = data[idx], g = data[idx+1], b = data[idx+2];
+          return !(b > r + 6 && b > g + 6); // ocean if blue dominates
+        }
+
+        const geom = mesh.geometry;
+        const posAttr = geom.attributes.position;
+        const uvAttr = geom.attributes.uv;
+        const indexAttr = geom.index;
+        const triCount = indexAttr ? indexAttr.count / 3 : posAttr.count / 3;
+
+        const areas = new Float32Array(triCount);
+        let total = 0;
+        const a = new THREE.Vector3(), b = new THREE.Vector3(), c3 = new THREE.Vector3();
+        const ab = new THREE.Vector3(), ac = new THREE.Vector3();
+        for (let t = 0; t < triCount; t++) {
+          let i0, i1, i2;
+          if (indexAttr) { i0 = indexAttr.getX(t*3); i1 = indexAttr.getX(t*3+1); i2 = indexAttr.getX(t*3+2); }
+          else { i0 = t*3; i1 = t*3+1; i2 = t*3+2; }
+          a.fromBufferAttribute(posAttr, i0);
+          b.fromBufferAttribute(posAttr, i1);
+          c3.fromBufferAttribute(posAttr, i2);
+          ab.subVectors(b, a); ac.subVectors(c3, a);
+          const area = ab.cross(ac).length() * 0.5;
+          areas[t] = area; total += area;
+        }
+        // cumulative
+        const cumulative = new Float32Array(triCount);
+        let acc = 0;
+        for (let t = 0; t < triCount; t++) { acc += areas[t]; cumulative[t] = acc; }
+
+        function pickTriangle() {
+          let r = Math.random() * total;
+          let lo = 0, hi = triCount - 1;
+          while (lo < hi) {
+            const mid = (lo + hi) >> 1;
+            if (r <= cumulative[mid]) hi = mid; else lo = mid + 1;
+          }
+          return lo;
+        }
+
+        const positions = [];
+        const seeds = [];
+        let attempts = 0;
+        while (positions.length < CONFIG.markerCount * 3 && attempts < CONFIG.markerCount * 80) {
+          attempts++;
+          const t = pickTriangle();
+          let i0, i1, i2;
+          if (indexAttr) { i0 = indexAttr.getX(t*3); i1 = indexAttr.getX(t*3+1); i2 = indexAttr.getX(t*3+2); }
+          else { i0 = t*3; i1 = t*3+1; i2 = t*3+2; }
+          let r1 = Math.random(), r2 = Math.random();
+          if (r1 + r2 > 1) { r1 = 1 - r1; r2 = 1 - r2; }
+          const r3 = 1 - r1 - r2;
+          // uv
+          const u = uvAttr.getX(i0)*r1 + uvAttr.getX(i1)*r2 + uvAttr.getX(i2)*r3;
+          const v = uvAttr.getY(i0)*r1 + uvAttr.getY(i1)*r2 + uvAttr.getY(i2)*r3;
+          if (!isLand(u, v)) continue;
+          const px = posAttr.getX(i0)*r1 + posAttr.getX(i1)*r2 + posAttr.getX(i2)*r3;
+          const py = posAttr.getY(i0)*r1 + posAttr.getY(i1)*r2 + posAttr.getY(i2)*r3;
+          const pz = posAttr.getZ(i0)*r1 + posAttr.getZ(i1)*r2 + posAttr.getZ(i2)*r3;
+          const p = new THREE.Vector3(px, py, pz).multiplyScalar(1.012);
+          positions.push(p.x, p.y, p.z);
+          seeds.push(Math.random());
+        }
+
+        const mGeo = new THREE.BufferGeometry();
+        mGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        mGeo.setAttribute('seed', new THREE.Float32BufferAttribute(seeds, 1));
+        markerMat = new THREE.ShaderMaterial({
+          transparent: true,
+          depthTest: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          uniforms: {
+            uTime: { value: 0 },
+            uColor: { value: hexToVec3(CONFIG.markerColor) },
+            uSize: { value: CONFIG.markerSize },
+            uSpeed: { value: CONFIG.markerSpeed },
+            uRes: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) }
+          },
+          vertexShader: `
+            attribute float seed; uniform float uSize; uniform vec2 uRes;
+            varying float vSeed; varying float vFade;
+            void main(){
+              vSeed = seed;
+              vec4 mv = modelViewMatrix * vec4(position, 1.0);
+              vec3 vn = normalize(normalMatrix * normalize(position));
+              vec3 vd = normalize(-mv.xyz);
+              vFade = smoothstep(0.15, 0.5, dot(vn, vd));
+              gl_PointSize = max(uSize * uRes.y / 900.0 * (7.0 / max(-mv.z, 1.0)), 2.0);
+              gl_Position = projectionMatrix * mv;
+            }
+          `,
+          fragmentShader: `
+            uniform vec3 uColor; uniform float uTime; uniform float uSpeed;
+            varying float vSeed; varying float vFade;
+            void main(){
+              if (vFade <= 0.001) discard;
+              vec2 p = gl_PointCoord - 0.5;
+              float d = length(p) * 2.0;
+              if (d > 1.0) discard;
+              float core = smoothstep(0.30, 0.0, d) * 1.2;
+              float ph = fract(uTime * uSpeed + vSeed);
+              float ring = smoothstep(0.07, 0.0, abs(d - ph)) * (1.0 - ph);
+              gl_FragColor = vec4(uColor, clamp(core + ring, 0.0, 1.0) * vFade);
+            }
+          `
+        });
+        const markerPoints = new THREE.Points(mGeo, markerMat);
+        markerPoints.layers.set(LAYERS.ENTIRE_SCENE);
+        markerPoints.renderOrder = 3;
+        mesh.add(markerPoints);
+      } catch (e) {
+        // Markers are non-critical; fail silently
+        console.warn('Marker build skipped:', e);
+      }
+    }
+    function loadScene() {
+      // 1) Load night lights texture source
+      gltfLoader.load(PLANET_LIGHTS_GLB, (lightsGltf) => {
+        let nightTex = null;
+        lightsGltf.scene.traverse((obj) => {
+          if (!nightTex && obj.isMesh && obj.material && obj.material.map) {
+            nightTex = obj.material.map;
+          }
+        });
+        if (nightTex) {
+          nightTex.encoding = THREE.sRGBEncoding;
+        }
+
+        // 2) Load planet
+        gltfLoader.load(PLANET_GLB, (gltf) => {
+          let sourceMesh = null;
+          gltf.scene.traverse((obj) => {
+            if (!sourceMesh && obj.isMesh) sourceMesh = obj;
+          });
+          if (!sourceMesh) return;
+
+          sourceMesh.geometry.computeBoundingSphere();
+          const srcR = sourceMesh.geometry.boundingSphere.radius || 1;
+          const scale = CONFIG.planetRadius / srcR;
+          sourceMesh.geometry.scale(scale, scale, scale);
+          sourceMesh.geometry.computeBoundingSphere();
+
+          const mat = sourceMesh.material.clone();
+          mat.metalness = 0;
+          mat.roughness = 1;
+          mat.envMapIntensity = 0;
+          if (mat.map) mat.map.encoding = THREE.sRGBEncoding;
+          if (nightTex && !nightTex.encoding) nightTex.encoding = THREE.sRGBEncoding;
+
+          mat.onBeforeCompile = (shader) => {
+            shader.uniforms.time = planetTime;
+            shader.uniforms.noiseScale = { value: 30 };
+            shader.uniforms.speedX = { value: 1.5 };
+            shader.uniforms.speedY = { value: 2.0 };
+            shader.uniforms.speedZ = { value: 2.5 };
+            shader.uniforms.rimColor = { value: hexToVec3(CONFIG.rimColor) };
+            shader.uniforms.rimPower = { value: CONFIG.rimPower };
+            shader.uniforms.nightBlendTexture = { value: nightTex };
+            shader.uniforms.nightLights = { value: CONFIG.nightLights };
+            shader.uniforms.terrainDepth = { value: CONFIG.terrainDepth };
+            shader.uniforms.terrainShade = { value: CONFIG.terrainShade };
+            shader.uniforms.oceanGlint = { value: CONFIG.oceanGlint };
+            shader.uniforms.oceanDeep = { value: CONFIG.oceanDeep };
+            shader.uniforms.oceanFlow = { value: CONFIG.oceanFlow };
+            shader.uniforms.oceanFlowSpeed = { value: CONFIG.oceanFlowSpeed };
+            shader.uniforms.oceanFlowScale = { value: CONFIG.oceanFlowScale };
+
+            shader.vertexShader = shader.vertexShader.replace(
+              'void main() {',
+              `varying vec2 vCustomUv;\nvoid main() {\n  vCustomUv = uv;`
+            );
+
+            shader.fragmentShader = shader.fragmentShader.replace(
+              'void main() {',
+              `
+              uniform float time;
+              uniform float noiseScale;
+              uniform float speedX; uniform float speedY; uniform float speedZ;
+              uniform vec3 rimColor; uniform float rimPower;
+              uniform sampler2D nightBlendTexture; uniform float nightLights;
+              uniform float terrainDepth; uniform float terrainShade;
+              uniform float oceanGlint; uniform float oceanDeep;
+              uniform float oceanFlow; uniform float oceanFlowSpeed; uniform float oceanFlowScale;
+              varying vec2 vCustomUv;
+              ${SNOISE}
+              void main() {`
+            );
+
+            shader.fragmentShader = shader.fragmentShader.replace(
+              '#include <dithering_fragment>',
+              `#include <dithering_fragment>
+              vec3 normalizedNormal = normalize(vNormal);
+              vec3 viewDir = normalize(vViewPosition);
+              float rim = 1.0 - max(dot(viewDir, normalizedNormal), 0.0);
+              rim = pow(rim, rimPower); rim = pow(rim, 1.5); rim *= 0.7;
+              vec3 currentColor = gl_FragColor.rgb;
+              float blueDom = currentColor.b - max(currentColor.r, currentColor.g);
+              float waterMask = clamp(smoothstep(-0.005, 0.03, blueDom), 0.0, 1.0);
+              float shimmer = snoise(vec3(vCustomUv.x * noiseScale + time * speedX, vCustomUv.y * noiseScale - time * speedY, time * speedZ));
+              gl_FragColor.rgb += waterMask * shimmer * 0.025;
+              float fT = time * oceanFlowSpeed * 4.0;
+              float fS = 4.0 * oceanFlowScale;
+              float warp = snoise(vec3(vCustomUv.x * fS - fT * 0.5, vCustomUv.y * fS + fT * 0.4, fT * 0.5));
+              float flow = snoise(vec3(vCustomUv.x * fS * 2.0 + fT * 0.6 + warp, vCustomUv.y * fS * 2.0 - fT * 0.5, fT * 0.7));
+              flow = warp * 0.6 + flow * 0.4;
+              gl_FragColor.rgb += waterMask * flow * 0.12 * oceanFlow;
+              gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.01, 0.06, 0.16), waterMask * oceanDeep);
+              vec3 finalColor = mix(gl_FragColor.rgb, rimColor, rim);
+              gl_FragColor = vec4(finalColor, 1.0);
+              vec3 surfPos = -vViewPosition;
+              float terrH = dot(texture2D(map, vCustomUv).rgb, vec3(0.299, 0.587, 0.114));
+              vec3 sigX = dFdx(surfPos), sigY = dFdy(surfPos);
+              vec3 vR1 = cross(sigY, normalizedNormal), vR2 = cross(normalizedNormal, sigX);
+              float fDet = dot(sigX, vR1);
+              vec3 vGrad = sign(fDet) * (dFdx(terrH) * vR1 + dFdy(terrH) * vR2);
+              vec3 bumpedNormal = normalize(abs(fDet) * normalizedNormal - terrainDepth * vGrad);
+              vec3 shadeNormal = mix(bumpedNormal, normalizedNormal, waterMask);
+              vec3 cityLights = texture2D(nightBlendTexture, vCustomUv).rgb * gl_FragColor.rgb * nightLights;
+              vec3 viewSunDir = normalize(vec3(-0.9, 0.18, 0.4));
+              float ndl = dot(normalizedNormal, viewSunDir);
+              float dayAmt = smoothstep(-0.05, 0.35, ndl);
+              float relief = dot(shadeNormal, viewSunDir) - ndl;
+              gl_FragColor.rgb *= clamp(1.0 + relief * terrainShade * dayAmt, 0.55, 1.6);
+              float nightFactor  = smoothstep(0.18, -0.30, ndl);
+              float lightsFactor = smoothstep(0.30, -0.35, ndl);
+              gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * 0.08, nightFactor);
+              gl_FragColor.rgb += cityLights * lightsFactor;
+              vec3 halfDir = normalize(viewSunDir + viewDir);
+              float ripple = snoise(vec3(vCustomUv * 240.0, time * 4.0));
+              float ndh = max(dot(normalizedNormal, halfDir) + ripple * 0.02, 0.0);
+              float glint = pow(ndh, 140.0);
+              gl_FragColor.rgb += glint * waterMask * dayAmt * oceanGlint * vec3(1.0, 0.97, 0.88);`
+            );
+            mat.userData.shader = shader;
+          };
+
+          planetMesh = new THREE.Mesh(sourceMesh.geometry, mat);
+          planetMesh.layers.set(LAYERS.ENTIRE_SCENE);
+          planetGroup.add(planetMesh);
+
+          buildMarkers(planetMesh);
+
+          // 3) Clouds
+          textureLoader.load(PLANET_CLOUDS_PNG, (cloudTex) => {
+            cloudTex.wrapS = THREE.RepeatWrapping;
+            cloudTex.wrapT = THREE.RepeatWrapping;
+            cloudTex.repeat.set(5, 5);
+            cloudTex.encoding = THREE.sRGBEncoding;
+
+            createCloudLayer(cloudTex, 'cloud1Height', 'cloud1Opacity', 'cloud1Spin', 0.0, 0.0);
+            createCloudLayer(cloudTex, 'cloud2Height', 'cloud2Opacity', 'cloud2Spin', 2.2, 13.0);
+            createCloudLayer(cloudTex, 'cloud3Height', 'cloud3Opacity', 'cloud3Spin', 4.3, 27.0);
+            cloudGroup.visible = true;
+          });
+
+          planetLoaded = true;
+          // If reduced motion, snap to initial position (no entrance)
+          if (reduceMotion) {
+            entryDone = true;
+          }
+        }, undefined, (err) => console.error('Planet load error', err));
+      }, undefined, (err) => console.error('Lights load error', err));
+    }
+
+    loadScene();
+    // --- Animation / Scroll choreography ---
+    let last = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+
+      // Scroll progress
+      const scrollHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const pTarget = clamp(window.scrollY / scrollHeight, 0, 1);
+      if (!reduceMotion) {
+        curP += (pTarget - curP) * Math.min(1, dt * 4.5);
+      } else {
+        curP = pTarget;
+      }
+
+      const sideScale = clamp(window.innerWidth / 1200, 0.5, 1);
+      const targetX = sample(STOPS_X, curP) * sideScale;
+      const targetY = sample(STOPS_Y, curP);
+      const targetS = sample(STOPS_S, curP);
+
+      if (!reduceMotion) {
+        const k = Math.min(1, dt * 3.2);
+        curX += (targetX - curX) * k;
+        curY += (targetY - curY) * k;
+        curS += (targetS - curS) * k;
+      } else {
+        curX = targetX; curY = targetY; curS = targetS;
+      }
+
+      // Entrance float-up
+      let entryY = 0;
+      if (!entryDone && planetLoaded) {
+        entryElapsed += dt;
+        const t = clamp(entryElapsed / ENTRY_DUR, 0, 1);
+        const eased = 1 - Math.pow(1 - t, 3);
+        entryY = Lerp(ENTRY_START_Y, 0, eased);
+        if (t >= 1) { entryDone = true; entryY = 0; }
+      } else if (!entryDone && !planetLoaded) {
+        // hold below until loaded
+        entryY = ENTRY_START_Y;
+      } else {
+        entryY = 0;
+      }
+
+      worldGroup.position.set(curX, curY + entryY, 0);
+      worldGroup.scale.setScalar(curS);
+
+      // Time advances
+      if (!reduceMotion) {
+        planetTime.value += dt / 12;
+        cloudTime.value += dt / 20;
+        starTime += dt;
+        markerTime += dt;
+        spinPhase += dt * CONFIG.spin;
+      }
+
+      // Planet rotation (scroll turn + spin)
+      planetGroup.rotation.y = CONFIG.initRotation + spinPhase + curP * Math.PI * 1.6;
+
+      // Cloud spins
+      for (const c of cloudMeshes) {
+        c.mesh.rotation.y += dt * CONFIG[c.sKey] * (reduceMotion ? 0 : 1);
+      }
+
+      // Billboard glow to camera
+      glowMesh.quaternion.copy(camera.quaternion);
+
+      // Star uniform
+      starMat.uniforms.uTime.value = starTime;
+      if (markerMat) markerMat.uniforms.uTime.value = markerTime;
+
+      controls.update();
+
+      // Render passes
+      camera.layers.set(LAYERS.TORUS_SCENE);
+      torusComposer.render();
+      camera.layers.set(LAYERS.BLOOM_SCENE);
+      bloomComposer.render();
+      camera.layers.set(LAYERS.ENTIRE_SCENE);
+      finalComposer.render();
+    }
+    requestAnimationFrame(animate);
+
+    // --- Resize ---
+    window.addEventListener('resize', () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(window.devicePixelRatio);
+
+      torusComposer.setSize(w, h);
+      torusComposer.setPixelRatio(window.devicePixelRatio);
+      bloomComposer.setSize(w, h);
+      bloomComposer.setPixelRatio(window.devicePixelRatio);
+      finalComposer.setSize(w, h);
+      finalComposer.setPixelRatio(window.devicePixelRatio);
+
+      atmoMat.uniforms.uRes.value.set(w, h);
+      starMat.uniforms.uRes.value.set(w, h);
+      if (markerMat) markerMat.uniforms.uRes.value.set(w, h);
+    });
+  </script>
+</body>
+</html>
