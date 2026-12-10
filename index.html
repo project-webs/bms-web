@@ -507,6 +507,8 @@ a.contact-value:hover{color:var(--ink)}
 
     // --- Basics ---
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const liteMode = window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 720;
+    const getDPR = () => Math.min(window.devicePixelRatio || 1, window.innerWidth <= 720 ? 1 : 1.5);
 
     // --- Lenis ---
     let lenis = null;
@@ -531,9 +533,9 @@ a.contact-value:hover{color:var(--ink)}
       cloud2Height:1.03, cloud2Opacity:0.5, cloud2Spin:0.14,
       cloud3Height:1.075, cloud3Opacity:0.5, cloud3Spin:0.1,
       bgColor:'#040a1e', flameColor:'#3a6cff', flameColor2:'#c1faff', flameAmt:0.15,
-      atmoColor:'#9fc4ff', atmoCount:320, atmoSize:22, atmoSpeed:0.8,
-      starColor:'#cfe0ff', starCount:1400, starSize:1.6, starFlicker:1,
-      markerColor:'#ffd27a', markerCount:60, markerSize:16, markerSpeed:0.5,
+      atmoColor:'#9fc4ff', atmoCount:liteMode?160:320, atmoSize:22, atmoSpeed:0.8,
+      starColor:'#cfe0ff', starCount:liteMode?700:1400, starSize:1.6, starFlicker:1,
+      markerColor:'#ffd27a', markerCount:liteMode?30:60, markerSize:16, markerSpeed:0.5,
     };
     const LAYERS = { NONE:0, TORUS_SCENE:1, BLOOM_SCENE:2, ENTIRE_SCENE:3 };
     const ASSET_BASE_URL = 'https://api.getlayers.ai/storage/v1/object/public/public/assets/ascend-d9857ad1f2';
@@ -588,7 +590,7 @@ float snoise(vec3 v){
 `;
     // --- Renderer / Scene / Camera ---
     const renderer = new THREE.WebGL1Renderer({ canvas, antialias: true });
-    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setPixelRatio(getDPR());
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.shadowMap.enabled = true;
@@ -1211,9 +1213,23 @@ float snoise(vec3 v){
 
     loadScene();
     // --- Animation / Scroll choreography ---
+    let heroVisible = true;
+    const heroEl = document.querySelector('.hero');
+    if (heroEl && 'IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        entries.forEach((entry) => { heroVisible = entry.isIntersecting; });
+      }, { threshold: 0.01 }).observe(heroEl);
+    }
+    let docHidden = document.hidden;
+    document.addEventListener('visibilitychange', () => { docHidden = document.hidden; });
+    let frameCounter = 0;
+
     let last = performance.now();
     function animate(now) {
       requestAnimationFrame(animate);
+      if (docHidden || !heroVisible) return;
+      frameCounter++;
+      if (liteMode && (frameCounter % 2)) return;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
 
@@ -1301,14 +1317,14 @@ float snoise(vec3 v){
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
-      renderer.setPixelRatio(window.devicePixelRatio);
+      renderer.setPixelRatio(getDPR());
 
       torusComposer.setSize(w, h);
-      torusComposer.setPixelRatio(window.devicePixelRatio);
+      torusComposer.setPixelRatio(getDPR());
       bloomComposer.setSize(w, h);
-      bloomComposer.setPixelRatio(window.devicePixelRatio);
+      bloomComposer.setPixelRatio(getDPR());
       finalComposer.setSize(w, h);
-      finalComposer.setPixelRatio(window.devicePixelRatio);
+      finalComposer.setPixelRatio(getDPR());
 
       atmoMat.uniforms.uRes.value.set(w, h);
       starMat.uniforms.uRes.value.set(w, h);
