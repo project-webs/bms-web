@@ -588,6 +588,7 @@ float snoise(vec3 v){
   return 42.0 * dot(m*m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3)));
 }
 `;
+    if (!liteMode) {
     // --- Renderer / Scene / Camera ---
     const renderer = new THREE.WebGL1Renderer({ canvas, antialias: true });
     renderer.setPixelRatio(getDPR());
@@ -1330,6 +1331,7 @@ float snoise(vec3 v){
       starMat.uniforms.uRes.value.set(w, h);
       if (markerMat) markerMat.uniforms.uRes.value.set(w, h);
     });
+    }
   </script>
 </body>
 </html>
