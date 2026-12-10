@@ -508,7 +508,7 @@ a.contact-value:hover{color:var(--ink)}
     // --- Basics ---
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const liteMode = window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 720;
-    const getDPR = () => Math.min(window.devicePixelRatio || 1, window.innerWidth <= 720 ? 1 : 1.5);
+    const getDPR = () => window.devicePixelRatio || 1;
 
     // --- Lenis ---
     let lenis = null;
@@ -1214,23 +1214,9 @@ float snoise(vec3 v){
 
     loadScene();
     // --- Animation / Scroll choreography ---
-    let heroVisible = true;
-    const heroEl = document.querySelector('.hero');
-    if (heroEl && 'IntersectionObserver' in window) {
-      new IntersectionObserver((entries) => {
-        entries.forEach((entry) => { heroVisible = entry.isIntersecting; });
-      }, { threshold: 0.01 }).observe(heroEl);
-    }
-    let docHidden = document.hidden;
-    document.addEventListener('visibilitychange', () => { docHidden = document.hidden; });
-    let frameCounter = 0;
-
     let last = performance.now();
     function animate(now) {
       requestAnimationFrame(animate);
-      if (docHidden || !heroVisible) return;
-      frameCounter++;
-      if (liteMode && (frameCounter % 2)) return;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
 
