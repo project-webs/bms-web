@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 510" width="380" height="510">
+  
+  <path fill="#F38218" fill-rule="evenodd" d="
+    M 22 18 
+    H 66 
+    V 218 
+    A 167 167 0 1 1 22 325 
+    Z 
+    M 189 216 
+    A 109 109 0 1 0 189 434 
+    A 109 109 0 1 0 189 216 
+    Z" />
+
+  
+  <g fill="#042254">
+    
+    <polygon points="124,297 159,264 159,368 124,368" />
+    
+    <polygon points="172,258 209,227 209,368 172,368" />
+    
+    <polygon points="219,302 250,320 250,368 219,368" />
+    
+    <polygon points="124,373 250,373 255,383 119,383" />
+  </g>
+
+  
+  <text x="187" y="422" font-family="&#39;Arial Black&#39;, &#39;Montserrat&#39;, Impact, sans-serif" font-weight="900" font-size="40" fill="#CE181E" text-anchor="middle" letter-spacing="1.5">BMS</text>
+</svg>

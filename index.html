@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PT Buana Mekanikal Solusi — Mechanical Solutions that Move You</title>
+  <link rel="icon" type="image/svg+xml" href="public/bms-logo.svg">
+  <link rel="apple-touch-icon" href="public/bms-logo.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -17,7 +19,7 @@
 :root{
   --bg:#04060f; --bg-2:#060a18; --ink:#f3f6ff; --muted:#9aa6c4; --muted-2:#6b7796;
   --line:rgba(150,175,230,.12); --line-strong:rgba(150,175,230,.22);
-  --accent:#5df0a8; --accent-2:#2fd38a; --accent-ink:#032018;
+  --accent:#F38218; --accent-2:#D96A0B; --accent-ink:#042254;
   --glass:rgba(12,18,38,.55); --glass-2:rgba(16,24,48,.65);
   --radius:18px; --radius-lg:26px; --maxw:1180px;
   --shadow:0 30px 80px -30px rgba(0,0,0,.75);
@@ -46,8 +48,8 @@ html.lenis,html.lenis body{height:auto}
 /* buttons */
 .btn{display:inline-flex;align-items:center;gap:9px;font-size:15px;font-weight:600;padding:13px 22px;border-radius:999px;border:1px solid transparent;cursor:pointer;transition:transform .18s ease,box-shadow .25s ease,background .2s ease,border-color .2s ease;white-space:nowrap}
 .btn svg{width:17px;height:17px}
-.btn-primary{color:var(--accent-ink);background:linear-gradient(180deg,var(--accent),var(--accent-2));box-shadow:0 10px 30px -8px rgba(93,240,168,.55),inset 0 1px 0 rgba(255,255,255,.4)}
-.btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 38px -8px rgba(93,240,168,.7)}
+.btn-primary{color:var(--accent-ink);background:linear-gradient(180deg,var(--accent),var(--accent-2));box-shadow:0 10px 30px -8px rgba(243,130,24,.55),inset 0 1px 0 rgba(255,255,255,.4)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 38px -8px rgba(243,130,24,.7)}
 .btn-outline{color:var(--ink);background:rgba(255,255,255,.04);border-color:var(--line-strong);backdrop-filter:blur(10px)}
 .btn-outline:hover{background:rgba(255,255,255,.09);transform:translateY(-2px)}
 .btn-ghost{color:var(--ink);background:rgba(255,255,255,.05);border-color:var(--line-strong);padding:9px 18px}
@@ -58,6 +60,7 @@ html.lenis,html.lenis body{height:auto}
 .nav{position:relative;z-index:5;max-width:var(--maxw);width:100%;margin:0 auto;padding:22px 24px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .brand{display:inline-flex;align-items:center;gap:9px;font-weight:800;font-size:19px;letter-spacing:.16em;color:var(--ink)}
 .brand-mark{color:var(--accent);font-size:14px;transform:translateY(-1px);display:inline-block}
+.brand-logo{height:34px;width:auto;display:block;object-fit:contain;filter:drop-shadow(0 2px 10px rgba(0,0,0,.45))}
 .nav-links{display:flex;gap:30px;font-size:14.5px;color:var(--muted)}
 .nav-links a{transition:color .2s ease}
 .nav-links a:hover{color:var(--ink)}
@@ -85,10 +88,10 @@ html.lenis,html.lenis body{height:auto}
 .features{background:transparent}
 .feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .card{position:relative;padding:30px;border-radius:var(--radius);background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .25s ease,border-color .25s ease,background .25s ease;overflow:hidden}
-.card::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 120% at 0% 0%, rgba(93,240,168,.08), transparent 45%);opacity:0;transition:opacity .25s ease;pointer-events:none}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 120% at 0% 0%, rgba(243,130,24,.08), transparent 45%);opacity:0;transition:opacity .25s ease;pointer-events:none}
 .card:hover{transform:translateY(-4px);border-color:var(--line-strong);background:var(--glass-2)}
 .card:hover::before{opacity:1}
-.card-icon{width:46px;height:46px;border-radius:12px;color:var(--accent);background:rgba(93,240,168,.1);border:1px solid rgba(93,240,168,.18);display:flex;align-items:center;justify-content:center;margin-bottom:20px}
+.card-icon{width:46px;height:46px;border-radius:12px;color:var(--accent);background:rgba(243,130,24,.1);border:1px solid rgba(243,130,24,.18);display:flex;align-items:center;justify-content:center;margin-bottom:20px}
 .card-icon svg{width:22px;height:22px}
 .card h3{font-size:19px;font-weight:700;margin-bottom:10px;letter-spacing:-.01em}
 .card p{font-size:15px;line-height:1.65;color:var(--muted)}
@@ -99,13 +102,13 @@ html.lenis,html.lenis body{height:auto}
 .showcase-copy p{margin-top:18px;color:var(--muted);font-size:18px;line-height:1.7;max-width:520px;text-shadow:0 1px 24px rgba(0,0,0,.55)}
 .showcase-copy .btn{margin-top:28px}
 .dashboard{position:relative;padding:24px;border-radius:var(--radius-lg);background:var(--glass-2);border:1px solid var(--line-strong);box-shadow:var(--shadow);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);overflow:hidden}
-.dashboard::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(160deg, rgba(93,240,168,.35), transparent 40%);-webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.7}
+.dashboard::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(160deg, rgba(243,130,24,.35), transparent 40%);-webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.7}
 .dash-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:16px}
 .dash-title{font-size:14px;font-weight:600;color:var(--muted);letter-spacing:.02em}
 .dash-live{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--accent)}
-.dash-live-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(93,240,168,.12);display:inline-block}
+.dash-live-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(243,130,24,.12);display:inline-block}
 .dash-bars{display:flex;align-items:flex-end;gap:10px;height:150px;padding:14px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;margin-bottom:22px}
-.dash-bar{flex:1;height:var(--h);background:linear-gradient(180deg,var(--accent),rgba(47,211,138,.25));border-radius:6px 6px 3px 3px;transform-origin:bottom;transform:scaleY(0);animation:grow .9s cubic-bezier(.22,.8,.2,1) forwards;animation-delay:var(--d,0ms);min-width:0}
+.dash-bar{flex:1;height:var(--h);background:linear-gradient(180deg,var(--accent),rgba(217,106,11,.25));border-radius:6px 6px 3px 3px;transform-origin:bottom;transform:scaleY(0);animation:grow .9s cubic-bezier(.22,.8,.2,1) forwards;animation-delay:var(--d,0ms);min-width:0}
 @keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 .dash-rows{display:flex;flex-direction:column;gap:14px}
 .dash-row{display:grid;grid-template-columns:120px 1fr;align-items:center;gap:14px;font-size:13.5px;color:var(--muted)}
@@ -121,7 +124,7 @@ html.lenis,html.lenis body{height:auto}
 
 /* CTA + Footer */
 .cta{background:transparent;padding-bottom:40px}
-.cta-card{text-align:center;max-width:760px;margin:0 auto;padding:clamp(48px,7vw,80px) clamp(28px,5vw,64px);border-radius:var(--radius-lg);background:radial-gradient(120% 140% at 50% 0%, rgba(93,240,168,.12), transparent 55%), var(--glass-2);border:1px solid var(--line-strong);box-shadow:var(--shadow);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.cta-card{text-align:center;max-width:760px;margin:0 auto;padding:clamp(48px,7vw,80px) clamp(28px,5vw,64px);border-radius:var(--radius-lg);background:radial-gradient(120% 140% at 50% 0%, rgba(243,130,24,.12), transparent 55%), var(--glass-2);border:1px solid var(--line-strong);box-shadow:var(--shadow);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .cta-card p{margin:18px auto 0;max-width:520px;color:var(--muted);font-size:18px;line-height:1.65}
 .cta-card .hero-actions{margin-top:32px}
 .footer{display:flex;justify-content:space-between;gap:48px;flex-wrap:wrap;margin-top:clamp(64px,9vw,110px);padding-top:48px;border-top:1px solid var(--line)}
@@ -167,9 +170,9 @@ html.lenis,html.lenis body{height:auto}
 }
 
 /* Profile figure */
-.profile-figure{padding:0;overflow:hidden;aspect-ratio:4/3}
-.profile-figure img{display:block;width:100%;height:100%;min-height:280px;object-fit:cover}
-.showcase-copy .vision{margin-top:22px;padding:16px 18px;border-left:3px solid var(--accent);background:rgba(93,240,168,.06);border-radius:0 12px 12px 0;font-size:15px;color:var(--muted);line-height:1.6;text-shadow:none}
+.profile-figure{padding:0;overflow:hidden;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,rgba(243,130,24,.10),rgba(6,10,24,.9) 70%)}
+.profile-figure .profile-logo{display:block;max-width:70%;max-height:78%;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 18px 40px rgba(0,0,0,.55))}
+.showcase-copy .vision{margin-top:22px;padding:16px 18px;border-left:3px solid var(--accent);background:rgba(243,130,24,.06);border-radius:0 12px 12px 0;font-size:15px;color:var(--muted);line-height:1.6;text-shadow:none}
 .showcase-copy .vision strong{color:var(--ink)}
 
 /* Contact details */
@@ -190,8 +193,7 @@ a.contact-value:hover{color:var(--ink)}
     <header class="hero">
       <nav class="nav">
         <a class="brand" href="#top" aria-label="PT Buana Mekanikal Solusi">
-          <span class="brand-mark" aria-hidden="true">◆</span>
-          <span>BMS</span>
+          <img class="brand-logo" src="public/bms-logo.svg" alt="PT Buana Mekanikal Solusi">
         </a>
         <div class="nav-links">
           <a href="#profile">Profil</a>
@@ -321,7 +323,7 @@ a.contact-value:hover{color:var(--ink)}
         </div>
 
         <div class="dashboard profile-figure" data-reveal style="--rd:160ms">
-          <img src="./public/hero3.jpg" alt="PT Buana Mekanikal Solusi" loading="lazy">
+          <img class="profile-logo" src="./public/bms-logo.svg" alt="Logo PT Buana Mekanikal Solusi" loading="lazy">
         </div>
       </div>
 
@@ -380,8 +382,7 @@ a.contact-value:hover{color:var(--ink)}
       <footer class="footer">
         <div class="footer-brand">
           <div class="brand">
-            <span class="brand-mark" aria-hidden="true">◆</span>
-            <span>BMS</span>
+            <img class="brand-logo" src="public/bms-logo.svg" alt="PT Buana Mekanikal Solusi">
           </div>
           <p>PT Buana Mekanikal Solusi — “Mechanical Solutions that Move You”.</p>
         </div>
